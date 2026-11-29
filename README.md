@@ -31,6 +31,10 @@ As of 2026-11-27 (the add-ins of that date wait for the next image):
   kept by the host, conversion to PDF; a colour theme named by the host; a
   plugin that adds a toolbar tab and a side panel and inserts text at the
   cursor; the AI add-in answering through the server's own proxy.
+- An editor kept ready (2026-11-29): a host can have the editor's
+  application load before a document is chosen and hand it the open
+  (hearth-standby.html, "For a WOPI host"); a warm open of a small
+  document about 1.4 s instead of 2.2 s in the test setup.
 
 ## The add-ins
 
