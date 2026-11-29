@@ -62,10 +62,15 @@ RUN --mount=type=bind,from=plugins,target=/src/sdkjs-plugins \
 #   holds two connections); 8192 per worker, with the file limit to match.
 #   The worker count is the host's setting (NGINX_WORKER_PROCESSES, read by
 #   the entrypoint), one per processor it gives the engine;
+# - an editor kept ready: hearth-standby.html and its script beside
+#   api.js, a page a host frames hidden that loads the editor's
+#   application ahead and then opens the document the person picks
+#   (standby/; api.js's DocEditor.standby in web-apps);
 # - api.js cacheable on a later open: the WOPI page loads it from its
 #   versioned address, which nginx serves for good under the current tag
 #   only (cacheable-api-js.sh, hearth-api-js.conf).
 COPY prime/hearth-prime.html prime/hearth-prime.js $DS_ROOT/web-apps/apps/api/documents/
+COPY standby/hearth-standby.html standby/hearth-standby.js $DS_ROOT/web-apps/apps/api/documents/
 COPY cache-tag.sh /usr/local/bin/hearth-cache-tag
 COPY hearth-nginx.conf /etc/nginx/conf.d/hearth-nginx.conf
 RUN --mount=type=bind,target=/src/hearth \
@@ -73,7 +78,7 @@ RUN --mount=type=bind,target=/src/hearth \
     && apt-get update \
     && apt-get install -y --no-install-recommends brotli libnginx-mod-http-brotli-static \
     && rm -rf /var/lib/apt/lists/* \
-    && chmod a+r $DS_ROOT/web-apps/apps/api/documents/hearth-prime.* \
+    && chmod a+r $DS_ROOT/web-apps/apps/api/documents/hearth-prime.* $DS_ROOT/web-apps/apps/api/documents/hearth-standby.* \
     && bash /src/hearth/precompress.sh "$DS_ROOT" \
     && (cd "$DS_ROOT" && find sdkjs web-apps sdkjs-plugins dictionaries -type f ! -name '*.br' -print0 | sort -z | xargs -0 md5sum | md5sum | cut -c1-32 > hearth-static.md5) \
     && flush=/usr/bin/documentserver-flush-cache.sh \

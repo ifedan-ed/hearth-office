@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Hearth contributors
+SPDX-License-Identifier: AGPL-3.0-only
+
+An editor kept ready. A host frames this page, hidden, while a person is
+among their files; the editor's application loads here and waits for a
+document. When the person opens one, the host hands this page the open
+request and the editor shows it without loading itself first.
+hearth-standby.js says how.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor</title>
+<style>
+html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-y: hidden; background: #fff; }
+.form { height: 100%; }
+</style>
+</head>
+<body>
+<div class="form"><div id="iframeEditor"></div></div>
+<script src="api.js"></script>
+<script src="hearth-standby.js"></script>
+</body>
+</html>

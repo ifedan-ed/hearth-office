@@ -83,7 +83,7 @@ Planned:
 
 ## For a WOPI host
 
-Four things differ from upstream:
+Five things differ from upstream:
 
 - Theme. A host can make a colour theme of its own the default: put the
   theme's JSON file in the themes folder
@@ -105,6 +105,21 @@ Four things differ from upstream:
   `{"hearthPrime":"done","version":...,"cached":n,"fetched":n,"failed":n}`
   (as a JSON string) to `host` when it is finished. Deciding whether to
   prime at all (the person's connection, data saver) is the host's job.
+- An editor kept ready. A host can frame
+  `/web-apps/apps/api/documents/hearth-standby.html?host=<its origin>`
+  hidden while the person is among their files. The page posts
+  `{"hearthStandby":"loaded"}`; the host answers
+  `{"hearthStandby":"prepare","action":...,"config":...,"fileType":"docx"}`
+  with the WOPI edit action for that type and the `docs_api_config` its
+  opens post, and the page loads the editor's application and posts
+  `waiting` (then `ready`). To open a document of that type for editing,
+  the host posts `{"hearthStandby":"open","action":...,"fields":{...}}`
+  (the same form it would post into a frame) and shows the frame: the page
+  posts the form to the engine, runs the WOPI page it gets back, and from
+  then on is that page, with every WOPI message as there. It posts
+  `failed` when it cannot (the engine was updated since it loaded, or did
+  not answer with its page); the host then opens the document in a frame
+  of its own. A page is used for one open.
 - Converting ahead. A host can `POST /hearth/prepare` (JSON `wopisrc`,
   `access_token`, `access_token_ttl`, signed as a ConvertService request
   is) when a document is uploaded or changed. The server converts it for
@@ -196,6 +211,8 @@ fixes are kept in this fork.
 | server: `DocService/sources/hearthPrepare.js` (new file), `server.js` (the route), `wopiClient.js` and `DocsCoServer.js` (exports) | `POST /hearth/prepare` converts a document for the editor ahead of its open, with upstream's own open steps (CheckFileInfo, the edit session's key, the cache check, the task row and an unlock marker, the open task at low priority) | The first open of each version of a file waited for the converter: 0.2 to 0.9 s on a busy server, more for big workbooks |
 | server: `DocService/sources/wopiClient.js` | The "opened in view mode" warning is raised only when the edit action was asked for and refused (the file's rights, or a lock), not when the host opens a file through the view action | Every reader of a read-only share or link was shown a warning about something the host had chosen |
 | hearth-office: `hearth/prime/` (new folder), `hearth/Dockerfile` | `hearth-prime.html` and its script, installed beside `api.js`: a host frames the page hidden, and the editor's own service worker fetches the editor's code and base fonts for the kinds named, plus what this browser used under the previous version | The first open of a document downloaded the whole editor (about 23 MB) before showing it; primed, it is as fast as a later open |
+| web-apps: `apps/api/documents/api.js` | `DocsAPI.DocEditor.standby(placeholderId, config)` loads the editor's application ahead, for a configuration without a document; a `DocEditor` made later on that placeholder takes the frame when its own address would be the same, and says "application ready" for it | Loading the application was most of a later open's time on a person's computer (0.5 to 0.9 s) |
+| hearth-office: `hearth/standby/` (new folder), `hearth/Dockerfile` | `hearth-standby.html` and its script, installed beside `api.js`: a host frames the page hidden, it keeps an editor ready for one file type, and when the host hands it an open request it posts it to the engine and runs the WOPI page it gets back in place, so the editor kept ready opens the document | A later open of a small document on a computer took about 2 s; with the editor kept ready, about 1 s |
 | hearth-office: `hearth/precompress.sh`, `hearth/hearth-nginx.conf`, `hearth/Dockerfile` | Brotli copies (quality 11) of the static files, served by nginx's `brotli_static` (Ubuntu's module for the image's nginx) | The editor's scripts and font engine a third smaller than compressed on the fly |
 | hearth-office: `hearth/cache-tag.sh`, `hearth/Dockerfile` (edits the installed `documentserver-flush-cache.sh`) | The tag in the editor's versioned addresses is a hash of what is served (the image's static files, the generated font list, the themes), not of the minute the engine started | Every restart moved every address, so every browser's cached editor was thrown away |
 | hearth-office: `hearth/cacheable-api-js.sh`, `hearth/hearth-api-js.conf` (new files), `hearth/Dockerfile` (edit the installed `editor-wopi.ejs` and `ds-docservice.conf`) | The WOPI page loads `api.js` without the file in its query, nginx writes the current tag into its address, and `api.js` under the current tag is cached for a year (immutable); under any other tag it is refused, and the unversioned address stays no-store | Every open fetched `api.js` again (no-store, and a different address per file): one round trip on a later open |
