@@ -35,6 +35,11 @@ As of 2026-11-27 (the add-ins of that date wait for the next image):
   application load before a document is chosen and hand it the open
   (hearth-standby.html, "For a WOPI host"); a warm open of a small
   document about 1.4 s instead of 2.2 s in the test setup.
+- Fewer round trips in an open (2026-11-29): the WOPI page can come
+  from the host in the editor kept ready's open message, and an editor
+  that asks gets Editor.bin with its documentOpen message instead of
+  fetching it; the font loader and the plugins' start no longer hold up
+  the first drawing.
 
 ## The add-ins
 
