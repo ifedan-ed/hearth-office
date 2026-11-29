@@ -30,6 +30,10 @@
 //    "opening" is answered first; "failed" when the engine did not answer
 //    with its page or is now another version (a deploy since this page
 //    loaded), so the host opens the document in a frame of its own.
+//    The host may send that page itself, as page (Hearth asks the engine
+//    for it from its server, with the open request, a round trip sooner
+//    than this page could): it is then run as the fetched one would be,
+//    with the same checks, and nothing is posted to the engine.
 //
 // The page is used once: after an open it is the editor. Messages are
 // taken from the host's origin and the parent window only.
@@ -110,16 +114,13 @@
     return true;
   }
 
-  // open posts the open request to the engine and runs the WOPI page it
-  // answers with here: its data elements, styles and inline script, then
+  // open runs the WOPI page for the open request here: the host's copy
+  // (page) when it sent one, otherwise the engine's answer to the request
+  // posted from here. Its data elements, styles and inline script, then
   // the script's own start (connectEditor, which the page runs on load).
-  function open(action, fields) {
-    var body = new URLSearchParams();
-    for (var k in fields) body.append(k, fields[k]);
-    return fetch(action, { method: 'POST', body: body, credentials: 'omit' }).then(function (r) {
-      if (!r.ok) throw new Error('status ' + r.status);
-      return r.text();
-    }).then(function (html) {
+  function open(action, fields, page) {
+    var html = typeof page === 'string' && page ? Promise.resolve(page) : fetchPage(action, fields);
+    return html.then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var data = doc.querySelectorAll('body > div[data-json]');
       var script = [].filter.call(doc.querySelectorAll('script'), function (s) { return !s.src && /connectEditor/.test(s.textContent); })[0];
@@ -139,6 +140,16 @@
     });
   }
 
+  // fetchPage posts the open request to the engine and answers its page.
+  function fetchPage(action, fields) {
+    var body = new URLSearchParams();
+    for (var k in fields) body.append(k, fields[k]);
+    return fetch(action, { method: 'POST', body: body, credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.text();
+    });
+  }
+
   window.addEventListener('message', function (e) {
     if (!host || e.origin !== host || e.source !== window.parent || typeof e.data !== 'string') return;
     var m;
@@ -153,7 +164,7 @@
     } else if (m.hearthStandby === 'open' && state === 'waiting') {
       state = 'opening';
       tell('opening');
-      open(m.action, m.fields || {}).then(function () { state = 'open'; }, function (err) {
+      open(m.action, m.fields || {}, m.page).then(function () { state = 'open'; }, function (err) {
         state = 'failed';
         tell('failed', { reason: String(err && err.message || err) });
       });
