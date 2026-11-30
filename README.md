@@ -69,7 +69,10 @@ Built:
 - Speech input (`hearth-speech`): a Home tab button; the host page records
   and recognises, the add-in types the words at the cursor.
 - `hearth-shared`: not a plugin, the message line to the host page, the
-  theme helper and the panels' base styles the add-ins share.
+  side panel (opened by an add-in, closed by its ✕, Escape in it or the
+  add-in), the theme helper and the panels' base styles the add-ins share.
+- Every add-in panel closes with its ✕ and with Escape; closing Speech
+  input's lets go of the microphone at once.
 - References (`hearth-references`): a References tab in the document
   editor that cites from the host's reference library and PubMed, keeps
   the bibliography in the document's citation style (Edit citation,
