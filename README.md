@@ -15,7 +15,8 @@ component as a submodule and builds the Document Server image.
 
 ## Current state
 
-As of 2026-11-27 (the add-ins of that date wait for the next image):
+As of 2026-11-30 (every add-in is in the image; their panels close with
+their ✕ and Escape):
 
 - The fork holds upstream's code at the commits between release v9.3.8 and
   upstream's main of 2026-11-23, with the changes listed under "What the
@@ -215,7 +216,7 @@ fixes are kept in this fork.
 | --- | --- | --- |
 | hearth-office: `.gitmodules` | Submodule addresses are relative (`../hearth-office-NAME.git`) | Build from the forks |
 | hearth-office: `AGENTS.md` | Hearth's rules above upstream's text | Working rules for the fork |
-| hearth-office: `hearth/` (new folder) | The public-copy script; the image layer that installs plugins (`Dockerfile`, `docker-bake.hcl`, `install-plugins.sh`, `plugins.txt`) | Hearth's own additions; upstream's image ships no plugins |
+| hearth-office: `hearth/` (new folder) | The public-copy script, which checks each snapshot for private words before it is published; the image layer that installs plugins (`Dockerfile`, `docker-bake.hcl`, `install-plugins.sh`, `plugins.txt`) | Hearth's own additions; upstream's image ships no plugins |
 | hearth-office: `.github/workflows/hearth-image.yml` (new file) | The image workflow | Builds on hosted runners |
 | hearth-office: `.gitmodules`, `.dockerignore` | The plugins repository is a submodule at `plugins`, left out of the main build context | The image layer needs it pinned like every other component |
 | core: `.github/workflows/hearth-core.yml` (new file) | Builds and publishes core | Builds on hosted runners |
@@ -237,6 +238,7 @@ fixes are kept in this fork.
 | hearth-office: `hearth/precompress.sh`, `hearth/hearth-nginx.conf`, `hearth/Dockerfile` | Brotli copies (quality 11) of the static files, served by nginx's `brotli_static` (Ubuntu's module for the image's nginx) | The editor's scripts and font engine a third smaller than compressed on the fly |
 | hearth-office: `hearth/cache-tag.sh`, `hearth/Dockerfile` (edits the installed `documentserver-flush-cache.sh`) | The tag in the editor's versioned addresses is a hash of what is served (the image's static files, the generated font list, the themes), not of the minute the engine started | Every restart moved every address, so every browser's cached editor was thrown away |
 | hearth-office: `hearth/cacheable-api-js.sh`, `hearth/hearth-api-js.conf` (new files), `hearth/Dockerfile` (edit the installed `editor-wopi.ejs` and `ds-docservice.conf`) | The WOPI page loads `api.js` without the file in its query, nginx writes the current tag into its address, and `api.js` under the current tag is cached for a year (immutable); under any other tag it is refused, and the unversioned address stays no-store | Every open fetched `api.js` again (no-store, and a different address per file): one round trip on a later open |
+| hearth-office: `hearth/frame-policy.sh`, `hearth/hearth-frame.conf`, `hearth/frame-ancestors.sh` (new files), `hearth/cache-tag.sh`, `hearth/hearth-api-js.conf`, `hearth/Dockerfile` (edits the installed `documentserver-flush-cache.sh` and `ds-docservice.conf`) | The engine itself says which sites may frame the editor: `HEARTH_FRAME_ANCESTORS` (the host's origins) is sent with every answer as `Content-Security-Policy: frame-ancestors 'self' <origins>`, and the cache tag hashes it | Browsers keep the editor's pages for a year, each with the header it came with. When the header was added by a proxy and the host's address changed, every browser that had used the editor showed its kept page with the old header and refused the frame |
 | hearth-office: `hearth/Dockerfile` (edits the installed `nginx.conf`) | `worker_rlimit_nofile 65536` and `NGINX_WORKER_CONNECTIONS=8192` | 768 connections per worker refused editors past about 380 |
 | hearth-office: `hearth/install-plugins.sh` | An add-in without translations gets `translations/langs.json` with `[]` | The plugin SDK asked for two missing files per add-in on every open |
 | hearth-office: `hearth/fonts/caladea` (new folder), `hearth/Dockerfile` | The image's Caladea is replaced by the current release (fonts-crosextra-caladea 20200211, SIL OFL 1.1) | Upstream's core-fonts has Caladea's 2015 release, 5.6 % wider than the current one and than Cambria it stands in for: headings in Cambria laid out to fit in PowerPoint and LibreOffice ran out of their boxes here |

@@ -13,7 +13,8 @@
 # The default context is this folder (the lists, the install script, and
 # the files for serving the editor faster: prime/, cache-tag.sh,
 # precompress.sh, hearth-nginx.conf, cacheable-api-js.sh,
-# hearth-api-js.conf).
+# hearth-api-js.conf; and for who may frame the editor: frame-policy.sh,
+# hearth-frame.conf, frame-ancestors.sh).
 
 # The Zotero plugin's pages load dist/ built from its src/ by vite. It is
 # built here, in the image build on GitHub, never on a server; the stage
@@ -69,9 +70,16 @@ RUN --mount=type=bind,from=plugins,target=/src/sdkjs-plugins \
 # - api.js cacheable on a later open: the WOPI page loads it from its
 #   versioned address, which nginx serves for good under the current tag
 #   only (cacheable-api-js.sh, hearth-api-js.conf).
+#
+# Who may frame the editor is the engine's own setting,
+# HEARTH_FRAME_ANCESTORS (frame-policy.sh, hearth-frame.conf,
+# frame-ancestors.sh): nginx sends it with every answer and the cache tag
+# hashes it, so a page a browser kept under an old setting is never shown
+# under a new one.
 COPY prime/hearth-prime.html prime/hearth-prime.js $DS_ROOT/web-apps/apps/api/documents/
 COPY standby/hearth-standby.html standby/hearth-standby.js $DS_ROOT/web-apps/apps/api/documents/
 COPY cache-tag.sh /usr/local/bin/hearth-cache-tag
+COPY frame-policy.sh /usr/local/bin/hearth-frame-policy
 COPY hearth-nginx.conf /etc/nginx/conf.d/hearth-nginx.conf
 RUN --mount=type=bind,target=/src/hearth \
     set -eu \
@@ -89,6 +97,7 @@ RUN --mount=type=bind,target=/src/hearth \
     && grep -q '^worker_processes' /etc/nginx/nginx.conf \
     && sed -i 's/^worker_processes.*/&\nworker_rlimit_nofile 65536;/' /etc/nginx/nginx.conf \
     && bash /src/hearth/cacheable-api-js.sh "$DS_ROOT" /src/hearth/hearth-api-js.conf \
+    && bash /src/hearth/frame-ancestors.sh /src/hearth/hearth-frame.conf \
     && nginx -t
 ENV NGINX_WORKER_CONNECTIONS=8192
 

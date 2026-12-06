@@ -1,6 +1,6 @@
 # Hearth Office: working rules
 
-Read this before changing anything. CLAUDE.md points here. Upstream's own
+Read this before changing anything. Upstream's own
 guidance for this repository follows below, unchanged, under "Upstream
 guidance (Euro-Office)"; where the two disagree, the Hearth rules win, except
 that upstream's licence and attribution rules always hold.
@@ -20,7 +20,7 @@ or this file.
 - History already pushed stays as it is: nothing is rewritten or forced
   to remove old lines.
 - This holds for this fork's own commits. Upstream's guidance below asks
-  for an `Assisted-by:` trailer naming agent and model: that is for
+  for a trailer naming agent and model: that is for
   contributions sent upstream, and none is sent from here without Daniel
   saying so.
 
@@ -75,6 +75,15 @@ with Hearth's line of work on its `hearth` branch.
   installation, test records, screenshots of anyone's documents). private/
   is left out of the public copy by hearth/export-public.sh; the component
   repositories have no private folder, so nothing private goes there at all.
+- hearth/export-public.sh makes each public snapshot as the public
+  account's noreply identity and checks it before the `public` branch
+  moves: file contents (binary files too), file and folder paths, the
+  commit's identities and message (read as message text only, so a line
+  posing as a diff header borrows no file's exception), against one word list (private/export/public-deny.txt). Any hit
+  or a failed check stops it. Exceptions are exact upstream texts in
+  private/export/public-allow.txt, never a looser pattern; a hit in a file
+  written for Hearth is fixed in the file. private/export/test-export-public.sh
+  tests the check; run it after changing the script or the lists.
 - The image ships only the plugins hearth/plugins.txt names. Hearth's
   add-ins load their shared pieces (the message line to Hearth's page,
   the theme helper, the panels' base styles) from content/hearth-shared,
@@ -100,6 +109,16 @@ with Hearth's line of work on its `hearth` branch.
   upstream's WOPI script line and api.js location exactly and stops the
   build when an upstream merge changes them; carry the edit across by
   hand then, never by loosening the check.
+- Who may frame the editor is the engine's setting,
+  HEARTH_FRAME_ANCESTORS (hearth/frame-policy.sh): nginx sends it with
+  every answer and hearth/cache-tag.sh hashes it. Never add or change a
+  header on the editor's pages in a proxy in front of the engine: browsers
+  keep those pages for a year with the headers they came with, so any
+  header that can change while the cache tag stays is a lock-out waiting
+  for the day it changes. A header whose value comes from a setting is an
+  input of hearth/cache-tag.sh. A location in the engine's nginx that
+  sets a header of its own repeats the frame policy's line
+  (hearth/frame-ancestors.sh counts them and stops the build).
 - The prime page (hearth/prime) lists what an open fetches; when an
   upstream merge renames the editor's files, the proof in
   private/docs/changes.md, 9 shows it (a primed open asks the network for

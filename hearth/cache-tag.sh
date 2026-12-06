@@ -16,6 +16,11 @@
 #   - AllFonts.js and the font files' names and sizes, which the start
 #     generates from the fonts installed (fonts added or removed);
 #   - the themes folder, which a host may mount over the image's.
+#   - HEARTH_FRAME_ANCESTORS, the sites that may frame the editor: nginx
+#     sends it as a header with the editor's pages, and browsers keep the
+#     header with the page for a year. A page kept under the old setting
+#     must never be shown under the new one (frame-policy.sh), so the
+#     setting moves every address.
 # The flush script is the one caller; HASH given to it still wins.
 set -eu
 ds=/var/www/euro-office/documentserver
@@ -24,4 +29,5 @@ ds=/var/www/euro-office/documentserver
   md5sum "$ds/sdkjs/common/AllFonts.js"
   find "$ds/fonts" -maxdepth 1 -type f -printf '%f %s\n' | sort
   find "$ds/web-apps/apps/common/main/resources/themes" -type f -print0 | sort -z | xargs -0 -r md5sum
+  printf 'frame-ancestors %s\n' "${HEARTH_FRAME_ANCESTORS:-}"
 } | md5sum | cut -c1-32
