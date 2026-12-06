@@ -25,9 +25,12 @@
 set -eu
 ds=/var/www/euro-office/documentserver
 {
+  # First: the image build checks that the tag follows the setting
+  # (frame-ancestors.sh) before a start has made the font list, where
+  # this group stops at the missing AllFonts.js.
+  printf 'frame-ancestors %s\n' "${HEARTH_FRAME_ANCESTORS:-}"
   cat "$ds/hearth-static.md5"
   md5sum "$ds/sdkjs/common/AllFonts.js"
   find "$ds/fonts" -maxdepth 1 -type f -printf '%f %s\n' | sort
   find "$ds/web-apps/apps/common/main/resources/themes" -type f -print0 | sort -z | xargs -0 -r md5sum
-  printf 'frame-ancestors %s\n' "${HEARTH_FRAME_ANCESTORS:-}"
 } | md5sum | cut -c1-32
