@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  SPDX-FileCopyrightText: 2026 Hearth contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+
+  The engine's own address (/), served by root.conf in place of upstream's
+  redirect to its welcome page: the name and one line, no links. The mark
+  is the editors' favicon (theme/hearth in web-apps), served at
+  /favicon.ico.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth Office</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: light dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+    background: #f5f5f5;
+    color: #242424;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { text-align: center; }
+  img { display: block; width: 48px; height: 48px; margin: 0 auto 16px; }
+  h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; }
+  p { margin: 0; font-size: 16px; color: #616161; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1f1f1f; color: #ffffff; }
+    p { color: #adadad; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <img src="/favicon.ico" alt="">
+  <h1>Hearth Office</h1>
+  <p>Open documents from Hearth.</p>
+</main>
+</body>
+</html>

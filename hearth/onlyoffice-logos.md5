@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Hearth contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# ONLYOFFICE's logos as upstream's image ships them (taken from image
+# f121f28, 2026-12-07). brand.sh stops the image build if any file in the
+# image is one of these. One md5 per line, then where it was found.
+ac02fa3199188870f75e25e767c5e114 web-apps/apps/common/main/resources/img/about/logo_s.svg
+e41725b614bf4d209274c3fcd9e034d7 web-apps/apps/common/main/resources/img/about/logo-white_s.svg
+e1d6379cf5f2ec4a5ac6bfbf9f6d36df web-apps/apps/*/mobile/resources/img/about/logo_s.svg
+c734709b51582b24171f4ac5b765a127 web-apps/apps/*/mobile/resources/img/about/logo-white_s.svg
+741f142536ea727db2918f55d2a6906b web-apps/apps/*/mobile/resources/img/about/logo-new.svg
+9e612c1c16cfa564e8de4e58a793c3e5 web-apps/apps/*/mobile/resources/img/about/logo-new-white.svg
+36a70e56d8ee6c6ea5fb6f54fa1a7516 web-apps/apps/*/mobile/resources/img/header/header-logo-android.svg
+1b3466db10e42656a7029144c612b1ed web-apps/apps/*/mobile/resources/img/header/header-logo-android.png
+d5dc12c2f62a2135aae09545a8abc703 web-apps/apps/*/mobile/resources/img/header/header-logo-ios.svg
+4d9d15bcec12c2184ed0a232eee50914 web-apps/apps/*/mobile/resources/img/header/header-logo-ios.png
+bb76f7782e43a583f7c00c96752e0d81 web-apps/apps/*/mobile/resources/img/header/logo-android.svg
+df4c679ddb4184ccd43dd3481652645b web-apps/apps/*/mobile/resources/img/header/logo-ios.svg
+7514b48b4cf13d7fa10fa049b6b836e4 web-apps/apps/common/embed/resources/img/logo.svg
+a728416c99928e98995bd4731c713af0 web-apps/apps/*/main/resources/img/favicon.ico
+050f7fc9339af1fb1d28d0218ee2b360 documentserver-example/welcome/css/favicon.ico, server/AdminPanel/client/build/images/favicon.ico
+c56186c7dd3ac82a4bd81b5f9901ad9a server/AdminPanel/client/build/static/AppLogo.svg
+bb12cc617841e36d9b0db462117f606a server/AdminPanel/client/build/static/AppMenuLogo.svg

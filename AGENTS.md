@@ -119,6 +119,16 @@ with Hearth's line of work on its `hearth` branch.
   input of hearth/cache-tag.sh. A location in the engine's nginx that
   sets a header of its own repeats the frame policy's line
   (hearth/frame-ancestors.sh counts them and stops the build).
+- Only an address under the engine's current tag may be cached long
+  (hearth/static-cache.sh, the map in hearth/hearth-nginx.conf): a new
+  location that serves static files takes its Cache-Control from
+  $hearth_static_cache, and a page a host loads by a fixed address (the
+  WOPI page, /, a redirect to the tag) is no-cache or no-store. A new
+  image must reach browsers with no cache cleared.
+- The product is Hearth Office: no ONLYOFFICE logo in the image
+  (web-apps theme/hearth; hearth/brand.sh stops the build on any file in
+  hearth/onlyoffice-logos.md5). Notices, licences and the About box's
+  legal text stay.
 - The prime page (hearth/prime) lists what an open fetches; when an
   upstream merge renames the editor's files, the proof in
   private/docs/changes.md, 9 shows it (a primed open asks the network for

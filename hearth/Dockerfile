@@ -14,7 +14,8 @@
 # the files for serving the editor faster: prime/, cache-tag.sh,
 # precompress.sh, hearth-nginx.conf, cacheable-api-js.sh,
 # hearth-api-js.conf; and for who may frame the editor: frame-policy.sh,
-# hearth-frame.conf, frame-ancestors.sh).
+# hearth-frame.conf, frame-ancestors.sh; static-cache.sh; root/,
+# root-page.sh, brand.sh, onlyoffice-logos.md5).
 
 # The Zotero plugin's pages load dist/ built from its src/ by vite. It is
 # built here, in the image build on GitHub, never on a server; the stage
@@ -76,6 +77,17 @@ RUN --mount=type=bind,from=plugins,target=/src/sdkjs-plugins \
 # frame-ancestors.sh): nginx sends it with every answer and the cache tag
 # hashes it, so a page a browser kept under an old setting is never shown
 # under a new one.
+#
+# A new image reaches every browser without a cache to clear
+# (static-cache.sh): only the editor's addresses under the current tag
+# are kept long; without the prefix they are asked again each time, under
+# another tag never kept; the redirect to the current tag and the WOPI page
+# are never kept.
+#
+# Hearth Office's own address and brand (root-page.sh, brand.sh): / is a
+# plain page with status 200 instead of a redirect to upstream's welcome
+# page, and the build stops if any ONLYOFFICE logo is left in the image
+# (onlyoffice-logos.md5).
 COPY prime/hearth-prime.html prime/hearth-prime.js $DS_ROOT/web-apps/apps/api/documents/
 COPY standby/hearth-standby.html standby/hearth-standby.js $DS_ROOT/web-apps/apps/api/documents/
 COPY cache-tag.sh /usr/local/bin/hearth-cache-tag
@@ -87,6 +99,7 @@ RUN --mount=type=bind,target=/src/hearth \
     && apt-get install -y --no-install-recommends brotli libnginx-mod-http-brotli-static \
     && rm -rf /var/lib/apt/lists/* \
     && chmod a+r $DS_ROOT/web-apps/apps/api/documents/hearth-prime.* $DS_ROOT/web-apps/apps/api/documents/hearth-standby.* \
+    && bash /src/hearth/brand.sh "$DS_ROOT" /src/hearth/onlyoffice-logos.md5 \
     && bash /src/hearth/precompress.sh "$DS_ROOT" \
     && (cd "$DS_ROOT" && find sdkjs web-apps sdkjs-plugins dictionaries -type f ! -name '*.br' -print0 | sort -z | xargs -0 md5sum | md5sum | cut -c1-32 > hearth-static.md5) \
     && flush=/usr/bin/documentserver-flush-cache.sh \
@@ -97,6 +110,8 @@ RUN --mount=type=bind,target=/src/hearth \
     && grep -q '^worker_processes' /etc/nginx/nginx.conf \
     && sed -i 's/^worker_processes.*/&\nworker_rlimit_nofile 65536;/' /etc/nginx/nginx.conf \
     && bash /src/hearth/cacheable-api-js.sh "$DS_ROOT" /src/hearth/hearth-api-js.conf \
+    && bash /src/hearth/static-cache.sh \
+    && bash /src/hearth/root-page.sh /src/hearth/root \
     && bash /src/hearth/frame-ancestors.sh /src/hearth/hearth-frame.conf \
     && nginx -t
 ENV NGINX_WORKER_CONNECTIONS=8192
