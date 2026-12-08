@@ -20,6 +20,7 @@
 # 3. Every location of ds-docservice.conf that sets a header gets the line
 #    too (nginx would otherwise drop the server's there).
 # 4. The cache tag differs when the setting does.
+# 5. nginx reads the server block's line (nginx -T).
 set -euo pipefail
 conf=$1
 fail() { echo "frame-ancestors.sh: $*" >&2; exit 1; }
@@ -34,7 +35,12 @@ edited=$(L=$tagline awk '{print} $0==ENVIRON["L"]{print "hearth-frame-policy >> 
 printf '%s\n' "$edited" > "$flush"
 [ "$(grep -cxF 'hearth-frame-policy >> /etc/nginx/includes/ds-cache.conf' "$flush")" = 1 ] || fail "the flush script was not edited"
 
-install -m 0644 "$conf" "$includes/ds-hearth-frame.conf"
+# The server block includes /etc/nginx/includes/ds-*.conf, where each of
+# upstream's files is a link to its copy under $includes: a file put only
+# under $includes is never read (the first images of this change sent no
+# header with the document service's answers). The file goes where nginx
+# reads it, and step 5 below checks that nginx does.
+install -m 0644 "$conf" /etc/nginx/includes/ds-hearth-frame.conf
 
 # The locations with headers of their own: each sets Cache-Control or (the
 # converted documents) Content-Disposition exactly once, and the editor's
@@ -50,7 +56,7 @@ printf '%s\n' "$edited" > "$ds"
 # No other file of the server block may set a header in a location
 # without the line (hearth-api-js.conf carries its own).
 for f in "$includes"/*.conf /etc/nginx/hearth/*.conf; do
-  case $f in "$ds"|"$includes/ds-hearth-frame.conf") continue ;; esac
+  case $f in "$ds") continue ;; esac
   n=$(grep -cE '^[[:space:]]*add_header (Cache-Control|Content-Disposition) ' "$f" || true)
   [ "$(grep -cE '^[[:space:]]*add_header ' "$f" || true)" = $((n * 2)) ] && [ "$(grep -cF "$line" "$f" || true)" = "$n" ] \
     || fail "$f sets headers without the frame policy's line"
@@ -69,3 +75,10 @@ b=$(HEARTH_FRAME_ANCESTORS=https://b.example hearth-cache-tag)
 [ "$(HEARTH_FRAME_ANCESTORS='https://a.example";evil' hearth-frame-policy 2>/dev/null)" = \
   "set \$hearth_frame_policy \"frame-ancestors 'self'\";" ] || fail "hearth-frame-policy let a value through that is not an origin"
 [ "$(hearth-frame-policy)" = 'set $hearth_frame_policy "";' ] || fail "hearth-frame-policy without the setting"
+
+# nginx reads the server block's line: the file is in the configuration it
+# loads, not only on disk.
+# (Read whole first: grep -q stopping early would fail nginx -T under
+# pipefail.)
+loaded=$(nginx -T 2>/dev/null) || fail "nginx -T failed"
+grep -qxF '# configuration file /etc/nginx/includes/ds-hearth-frame.conf:' <<<"$loaded" || fail "nginx does not read ds-hearth-frame.conf"
