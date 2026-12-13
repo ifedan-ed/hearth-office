@@ -1,0 +1,191 @@
+<!--
+SPDX-FileCopyrightText: 2026 Hearth contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+# Hearth's layer: building, add-ins and the fork's changes
+
+This folder holds what Hearth adds to the Document Server image (the
+plugin layer, the editor kept ready, the cache and frame settings) and the
+public-copy script. This page says how the image is built, which add-ins
+it carries, where the component forks live, and every difference from
+upstream.
+
+## Building
+
+Nothing is compiled by hand. Two workflows do the work:
+
+1. `Hearth core` in hearth-office-core compiles the C++ core and its
+   WebAssembly modules and publishes the output as
+   `ghcr.io/<owner>/hearth-office-core:<tree>` and
+   `ghcr.io/<owner>/hearth-office-core-wasm:<tree>`, where `<tree>` is the git
+   tree of the core sources. A tree that is published is not built again. A
+   first build can outlast the six hours a hosted runner allows; the compiler
+   cache is saved when it does, and running the workflow again finishes it.
+2. `Hearth Office image` here builds sdkjs, web-apps, the server, the example
+   host and the Document Server image with upstream's own bake file
+   (`build/docker-bake.hcl`, target `standalone`), takes the core output from
+   step 1, adds Hearth's layer (`hearth/docker-bake.hcl`, target `hearth`)
+   and pushes `ghcr.io/<owner>/hearth-office:<tag>`.
+
+The layer (`hearth/Dockerfile`) puts the plugins named in
+`hearth/plugins.txt` and the plugin SDK into the server's `sdkjs-plugins`
+folder. `hearth/install-plugins.sh` does the copying and points every plugin
+page at the SDK the server itself serves (`sdkjs-plugins/v1`) instead of
+https://onlyoffice.github.io, where upstream's pages load it from; it stops
+the build if a page would still load a script or stylesheet from another
+site. To ship another plugin, add its folder name to `hearth/plugins.txt`.
+
+sdkjs, web-apps and server each have a `Hearth build` workflow that checks
+the repository still builds inside the image.
+
+## The add-ins
+
+Plugins in plain JavaScript that Hearth owns, in hearth-office-plugins under
+`sdkjs-plugins/content`, built into the image (`hearth/plugins.txt` names
+which).
+
+Built:
+
+- AI Tools (`hearth-ai`): an AI Tools tab and side panel in the
+  document, spreadsheet and presentation editors: a chat beside the
+  document, and quick actions (summarise, rewrite, simplify, expand,
+  proofread, translate, suggest a title, key points, contents, draft,
+  explain a formula, notes to slides), with a model picker. Every answer
+  is shown first and goes into the document only when accepted, in a
+  text document as a tracked change. Its requests go to the host page
+  (option `hearthOrigin`), which answers through its own model proxy; the
+  browser holds no key. Only the tab loads with the document; the rest on
+  the first click.
+- Thesaurus (`hearth-thesaurus`): synonyms from the Collaboration tab and
+  the right-click menu, from the OpenOffice and LibreOffice thesauruses
+  in the image (`hearth/thesaurus.txt` lists the data packs; English
+  first). Offline.
+- Spelling and grammar (`hearth-proofing`): a Collaboration tab button and
+  a side panel listing what the host's LanguageTool server finds, each
+  fix put in at its place; asked through the host page.
+- Speech input (`hearth-speech`): a Home tab button; the host page records
+  and recognises, the add-in types the words at the cursor.
+- `hearth-shared`: not a plugin, the message line to the host page, the
+  side panel (opened by an add-in, closed by its ✕, Escape in it or the
+  add-in), the theme helper and the panels' base styles the add-ins share.
+- Every add-in panel closes with its ✕ and with Escape; closing Speech
+  input's lets go of the microphone at once.
+- References (`hearth-references`): a References tab in the document
+  editor that cites from the host's reference library and PubMed, keeps
+  the bibliography in the document's citation style (Edit citation,
+  Bibliography, Refresh, Style, Citations), and stores every citation in
+  Zotero's own Word field format (`ADDIN ZOTERO_ITEM CSL_CITATION`,
+  `ADDIN ZOTERO_BIBL`, the `ZOTERO_PREF_n` document properties), so a
+  paper stays live for co-authors who use Zotero. Searching and formatting
+  are the host's: the add-in posts its requests to the host page at the
+  origin given as the plugin option `hearthOrigin`, and shows no tab
+  without it.
+
+Upstream's, shipped: the Zotero tab ("What the fork changes", below) and the Photo
+Editor (crop, rotate and adjust a picture in the document, in the browser;
+its usage report to Google Analytics switched off). None of
+upstream's other plugins is in the image.
+
+Planned:
+
+- Hearth's name and mark on the editor's loading screen and About box.
+
+## Repositories
+
+| Repository | Upstream | What it is |
+| --- | --- | --- |
+| hearth-office | DocumentServer | This one: the submodule pins and the image build |
+| hearth-office-core | core | C++: the file converter, fonts, rendering, WebAssembly modules |
+| hearth-office-core-fonts | core-fonts | Fonts shipped with the server |
+| hearth-office-sdkjs | sdkjs | The editors' engine in JavaScript |
+| hearth-office-sdkjs-forms | sdkjs-forms | Fillable forms |
+| hearth-office-web-apps | web-apps | The editors' interface |
+| hearth-office-server | server | Co-editing, conversion and WOPI services |
+| hearth-office-dictionaries | dictionaries | Spelling dictionaries |
+| hearth-office-document-templates | document-templates | Blank files for "new document" |
+| hearth-office-document-formats | document-formats | The list of file types |
+| hearth-office-document-server-package | document-server-package | Packaging scripts |
+| hearth-office-document-server-integration | document-server-integration | The example host used in tests |
+| hearth-office-plugins | plugins | The plugin collection and the plugin SDK; Hearth's add-ins |
+
+Hearth's work is on the `hearth` branch of each repository. Upstream's
+history is kept whole underneath it.
+
+## Current state
+
+As of 2026-11-30 (every add-in is in the image; their panels close with
+their ✕ and Escape):
+
+- The fork holds upstream's code at the commits between release v9.3.8 and
+  upstream's main of 2026-11-23, with the changes listed under "What the
+  fork changes": two fixes to the WOPI page and one to theme loading,
+  one to the server's view-mode warning, two to add-in fields in sdkjs,
+  Hearth's add-ins (AI Tools, Citations, Thesaurus, Spelling and grammar,
+  Speech input), and a plugin SDK served by the server itself.
+- GitHub Actions builds all of it: the core (1 h 19 min for the native code,
+  8 minutes for the WebAssembly modules), sdkjs, web-apps, the server and
+  the image, published as `ghcr.io/ifedan-ed/hearth-office:<tag>`.
+- The image is tested through WOPI with a small test host and generated
+  test documents: open, edit, save, co-editing with two browsers, versions
+  kept by the host, conversion to PDF; a colour theme named by the host; a
+  plugin that adds a toolbar tab and a side panel and inserts text at the
+  cursor; the AI add-in answering through the server's own proxy.
+- An editor kept ready (2026-11-29): a host can have the editor's
+  application load before a document is chosen and hand it the open
+  (hearth-standby.html, "For a WOPI host"); a warm open of a small
+  document about 1.4 s instead of 2.2 s in the test setup.
+- Fewer round trips in an open (2026-11-29): the WOPI page can come
+  from the host in the editor kept ready's open message, and an editor
+  that asks gets Editor.bin with its documentOpen message instead of
+  fetching it; the font loader and the plugins' start no longer hold up
+  the first drawing.
+
+## What the fork changes
+
+Every difference from upstream, so each can be carried across merges, or
+dropped if upstream changes the same thing. Nothing is sent upstream: the
+fixes are kept in this fork.
+
+| Where | Change | Why |
+| --- | --- | --- |
+| hearth-office: `.gitmodules` | Submodule addresses are relative (`../hearth-office-NAME.git`) | Build from the forks |
+| hearth-office: `AGENTS.md` | Hearth's rules above upstream's text | Working rules for the fork |
+| hearth-office: `hearth/` (new folder) | The public-copy script, which checks each snapshot for private words before it is published; the image layer that installs plugins (`Dockerfile`, `docker-bake.hcl`, `install-plugins.sh`, `plugins.txt`) | Hearth's own additions; upstream's image ships no plugins |
+| hearth-office: `.github/workflows/hearth-image.yml` (new file) | The image workflow | Builds on hosted runners |
+| hearth-office: `.gitmodules`, `.dockerignore` | The plugins repository is a submodule at `plugins`, left out of the main build context | The image layer needs it pinned like every other component |
+| core: `.github/workflows/hearth-core.yml` (new file) | Builds and publishes core | Builds on hosted runners |
+| sdkjs, web-apps, server: `.github/workflows/hearth-build.yml` (new file) | Build check | The same |
+| web-apps: `apps/api/wopi/editor-wopi.ejs` | The host's `customization.uiTheme` is kept; `thm=1`/`thm=2` are applied after the merge and only when present | A host could not make its own theme the default: the page overwrote it with undefined. A plain bug in upstream's page |
+| web-apps: `apps/common/main/lib/controller/Themes.js` | A theme from `themes.json` that the editor starts with is applied in full | It was given its name but not its colours, which were written only when it was picked from the menu |
+| web-apps: the same file | `App_LoadingStatus` says `Frame_Ready` at onAppReady and `Document_Loaded` at onDocumentReady | `Document_Loaded` was sent when the shell was up, seconds before the document was drawn |
+| web-apps: `apps/common/mobile/utils/keysAfterModals.js` (new file), the document, spreadsheet and presentation editors' `mobile/src/controller/Main.jsx` | The phone editors turn key events back on when the last sheet, popover, popup or dialog closes | They were turned off when one opened and never on again: after the formatting sheet, the caret came back but every key was dropped |
+| server: `DocService/sources/hearthPrepare.js` (new file), `server.js` (the route), `wopiClient.js` and `DocsCoServer.js` (exports) | `POST /hearth/prepare` converts a document for the editor ahead of its open, with upstream's own open steps (CheckFileInfo, the edit session's key, the cache check, the task row and an unlock marker, the open task at low priority) | The first open of each version of a file waited for the converter: 0.2 to 0.9 s on a busy server, more for big workbooks |
+| server: `DocService/sources/wopiClient.js` | The "opened in view mode" warning is raised only when the edit action was asked for and refused (the file's rights, or a lock), not when the host opens a file through the view action | Every reader of a read-only share or link was shown a warning about something the host had chosen |
+| hearth-office: `hearth/prime/` (new folder), `hearth/Dockerfile` | `hearth-prime.html` and its script, installed beside `api.js`: a host frames the page hidden, and the editor's own service worker fetches the editor's code and base fonts for the kinds named, plus what this browser used under the previous version | The first open of a document downloaded the whole editor (about 23 MB) before showing it; primed, it is as fast as a later open |
+| web-apps: `apps/api/documents/api.js` | `DocsAPI.DocEditor.standby(placeholderId, config)` loads the editor's application ahead, for a configuration without a document; a `DocEditor` made later on that placeholder takes the frame when its own address would be the same, and says "application ready" for it | Loading the application was most of a later open's time on a person's computer (0.5 to 0.9 s) |
+| hearth-office: `hearth/standby/` (new folder), `hearth/Dockerfile` | `hearth-standby.html` and its script, installed beside `api.js`: a host frames the page hidden, it keeps an editor ready for one file type, and when the host hands it an open request it posts it to the engine and runs the WOPI page it gets back in place, so the editor kept ready opens the document | A later open of a small document on a computer took about 2 s; with the editor kept ready, about 1 s |
+| hearth-office: `hearth/standby/hearth-standby.js` | The open message may carry the WOPI page the host fetched from its own server, run as the page's own fetch would be | One round trip less on an open in the editor kept ready |
+| server: `DocService/sources/hearthBin.js` (new file), `canvasservice.js` (the documentOpen reply), `DocsCoServer.js` (auth) | An editor whose auth carries `hearthBin: "gzip"` gets Editor.bin gzipped as a binary attachment of its documentOpen message (up to 4 MB raw, 1 MB compressed; the addresses are still sent) | The editor fetched Editor.bin after documentOpen: one more round trip before the document could be laid out |
+| sdkjs: `common/docscoapi.js`, `common/apiBase.js`, `common/editorscommon.js` | The auth asks for `hearthBin` where the browser has DecompressionStream, and the open uses the attached copy (on a failure to read it, the address, logged) | The same |
+| sdkjs: `common/GlobalLoaders.js`, `common/Drawings/Externals.js` | The font loader checks its list as soon as a font file arrives, not only every 50 ms | A document's open waited up to one 50 ms tick for fonts the service worker returns in a few milliseconds |
+| web-apps: `apps/common/main/lib/controller/Plugins.js` | The plugins load when the page is idle after the document is ready (requestIdleCallback, at most 1.5 s later), not while it is first drawn | Their list, configurations, frames and start-up took the main thread during the first drawing and held back the "document ready" message to the host |
+| hearth-office: `hearth/precompress.sh`, `hearth/hearth-nginx.conf`, `hearth/Dockerfile` | Brotli copies (quality 11) of the static files, served by nginx's `brotli_static` (Ubuntu's module for the image's nginx) | The editor's scripts and font engine a third smaller than compressed on the fly |
+| hearth-office: `hearth/cache-tag.sh`, `hearth/Dockerfile` (edits the installed `documentserver-flush-cache.sh`) | The tag in the editor's versioned addresses is a hash of what is served (the image's static files, the generated font list, the themes), not of the minute the engine started | Every restart moved every address, so every browser's cached editor was thrown away |
+| hearth-office: `hearth/cacheable-api-js.sh`, `hearth/hearth-api-js.conf` (new files), `hearth/Dockerfile` (edit the installed `editor-wopi.ejs` and `ds-docservice.conf`) | The WOPI page loads `api.js` without the file in its query, nginx writes the current tag into its address, and `api.js` under the current tag is cached for a year (immutable); under any other tag it is refused, and the unversioned address stays no-store | Every open fetched `api.js` again (no-store, and a different address per file): one round trip on a later open |
+| hearth-office: `hearth/frame-policy.sh`, `hearth/hearth-frame.conf`, `hearth/frame-ancestors.sh` (new files), `hearth/cache-tag.sh`, `hearth/hearth-api-js.conf`, `hearth/Dockerfile` (edits the installed `documentserver-flush-cache.sh` and `ds-docservice.conf`) | The engine itself says which sites may frame the editor: `HEARTH_FRAME_ANCESTORS` (the host's origins) is sent with every answer as `Content-Security-Policy: frame-ancestors 'self' <origins>`, and the cache tag hashes it | Browsers keep the editor's pages for a year, each with the header it came with. When the header was added by a proxy and the host's address changed, every browser that had used the editor showed its kept page with the old header and refused the frame |
+| hearth-office: `hearth/Dockerfile` (edits the installed `nginx.conf`) | `worker_rlimit_nofile 65536` and `NGINX_WORKER_CONNECTIONS=8192` | 768 connections per worker refused editors past about 380 |
+| hearth-office: `hearth/install-plugins.sh` | An add-in without translations gets `translations/langs.json` with `[]` | The plugin SDK asked for two missing files per add-in on every open |
+| hearth-office: `hearth/fonts/caladea` (new folder), `hearth/Dockerfile` | The image's Caladea is replaced by the current release (fonts-crosextra-caladea 20200211, SIL OFL 1.1) | Upstream's core-fonts has Caladea's 2015 release, 5.6 % wider than the current one and than Cambria it stands in for: headings in Cambria laid out to fit in PowerPoint and LibreOffice ran out of their boxes here |
+| plugins: `sdkjs-plugins/content/hearth-ai` (new folder) | AI Tools | The add-in above |
+| plugins: `sdkjs-plugins/content/photoeditor/index.html`, `scripts/hearth-no-usage-report.js` (new file) | The TOAST UI libraries' usage report switched off globally | Its colour picker reported each use to Google Analytics |
+| plugins: `sdkjs-plugins/content/hearth-thesaurus`, `hearth-proofing`, `hearth-speech`, `hearth-shared` (new folders) | Thesaurus, Spelling and grammar, Speech input, their shared scripts | The add-ins above |
+| hearth-office: `hearth/thesaurus.txt` (new file), `hearth/Dockerfile`, `hearth/docker-bake.hcl` | The Thesaurus' data packs built in the image from the dictionaries repository | Offline synonyms |
+| plugins: `sdkjs-plugins/content/hearth-references` (new folder) | References | The add-in above |
+| sdkjs: `word/Editor/Paragraph/ComplexFields/AddinData.js`, `word/Editor/Document.js`, `word/api_plugins.js` | An add-in field's result can be given as formatted paragraphs (`AddinFieldData.Paragraphs`: runs with bold, italic, underline, small capitals, superscript; paragraph indents), read by `AddAddinField` and `UpdateAddinFields`; a plain update keeps the result's text properties | An update dropped a citation's superscript and italics, and a bibliography of several paragraphs pasted into a field lost the field's end mark |
+| sdkjs: `word/Editor/Document.js`, `word/Editor/Paragraph/ComplexField.js` | A field's instruction is written in runs of at most 255 characters, also after it is changed | As Word writes it: a citation's instruction holds its whole JSON, often several KB, in one run otherwise |
+| sdkjs: `common/text_input2.js` | The editors' hidden text input is 16px on iOS Safari | Safari zooms the page when a field under 16px takes focus; an editor in a host's frame is under the host's viewport, which keeps pinch zoom, so the page zoomed as typing began |
+
+No plugin page of upstream's is edited: the SDK address is rewritten on the
+copies that go into the image. core carries no source change; sdkjs and
+server carry the ones above.
