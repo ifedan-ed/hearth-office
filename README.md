@@ -80,7 +80,10 @@ Built:
 - Every add-in panel closes with its ✕ and with Escape; closing Speech
   input's lets go of the microphone at once.
 - References (`hearth-references`): a References tab in the document
-  editor that cites from the host's reference library and PubMed, keeps
+  editor that cites from the host's reference libraries and PubMed (its
+  Cite tab browses every library the person can read, with collections,
+  Unfiled and the document's own works, a page at a time; PubMed papers
+  can be saved and their abstracts read), keeps
   the bibliography in the document's citation style (Edit citation,
   Bibliography, Refresh, Style, Citations), and stores every citation in
   Zotero's own Word field format (`ADDIN ZOTERO_ITEM CSL_CITATION`,
