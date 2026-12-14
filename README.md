@@ -42,6 +42,10 @@ their ✕ and Escape):
   fetching it; the font loader and the plugins' start no longer hold up
   the first drawing.
 
+- Add-ins on phones (2026-12-14): the phone editors show an add-in's
+  toolbar tab in their menu and its panel over the document, so
+  Citations works on a phone.
+
 - Hearth Office branding (2026-12-07): the editors, the About box and the
   engine's own address show Hearth Office; the image carries no ONLYOFFICE
   logo. A new image reaches browsers without a cache to clear: only
@@ -233,6 +237,7 @@ fixes are kept in this fork.
 | web-apps: `apps/common/main/lib/controller/Themes.js` | A theme from `themes.json` that the editor starts with is applied in full | It was given its name but not its colours, which were written only when it was picked from the menu |
 | web-apps: the same file | `App_LoadingStatus` says `Frame_Ready` at onAppReady and `Document_Loaded` at onDocumentReady | `Document_Loaded` was sent when the shell was up, seconds before the document was drawn |
 | web-apps: `apps/common/mobile/utils/keysAfterModals.js` (new file), the document, spreadsheet and presentation editors' `mobile/src/controller/Main.jsx` | The phone editors turn key events back on when the last sheet, popover, popup or dialog closes | They were turned off when one opened and never on again: after the formatting sheet, the caret came back but every key was dropped |
+| web-apps: `apps/common/mobile/lib/controller/pluginPanels.js` (new file), `apps/common/mobile/lib/controller/Plugins.jsx`, the document editor's `mobile/src/view/settings/SettingsPage.jsx` | The phone editors list an add-in's toolbar tab in their menu (its buttons in an action sheet) and show its windows and panels as a popup over the document | The phone editors have no tabbed toolbar and ignored add-in windows, so an add-in such as Citations could not be reached from a phone |
 | server: `DocService/sources/hearthPrepare.js` (new file), `server.js` (the route), `wopiClient.js` and `DocsCoServer.js` (exports) | `POST /hearth/prepare` converts a document for the editor ahead of its open, with upstream's own open steps (CheckFileInfo, the edit session's key, the cache check, the task row and an unlock marker, the open task at low priority) | The first open of each version of a file waited for the converter: 0.2 to 0.9 s on a busy server, more for big workbooks |
 | server: `DocService/sources/wopiClient.js` | The "opened in view mode" warning is raised only when the edit action was asked for and refused (the file's rights, or a lock), not when the host opens a file through the view action | Every reader of a read-only share or link was shown a warning about something the host had chosen |
 | hearth-office: `hearth/prime/` (new folder), `hearth/Dockerfile` | `hearth-prime.html` and its script, installed beside `api.js`: a host frames the page hidden, and the editor's own service worker fetches the editor's code and base fonts for the kinds named, plus what this browser used under the previous version | The first open of a document downloaded the whole editor (about 23 MB) before showing it; primed, it is as fast as a later open |
