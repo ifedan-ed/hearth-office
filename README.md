@@ -48,7 +48,8 @@ their ✕ and Escape):
   presentation phone editors list them too (AI Tools), and an add-in's
   button on one of the editor's own tabs (Spelling and grammar,
   Thesaurus, Speech input) is an entry of the menu by its own name. The
-  phone menu has no Help entry when the theme names no help site.
+  phone menu has no Help entry when the theme names no help site, and the
+  phone document editor has tracked changes as the desktop one does.
 
 - Hearth Office branding (2026-12-07): the editors, the About box and the
   engine's own address show Hearth Office; the image carries no ONLYOFFICE
@@ -242,6 +243,7 @@ fixes are kept in this fork.
 | web-apps: the same file | `App_LoadingStatus` says `Frame_Ready` at onAppReady and `Document_Loaded` at onDocumentReady | `Document_Loaded` was sent when the shell was up, seconds before the document was drawn |
 | web-apps: `apps/common/mobile/utils/keysAfterModals.js` (new file), the document, spreadsheet and presentation editors' `mobile/src/controller/Main.jsx` | The phone editors turn key events back on when the last sheet, popover, popup or dialog closes | They were turned off when one opened and never on again: after the formatting sheet, the caret came back but every key was dropped |
 | web-apps: `apps/common/mobile/lib/controller/pluginPanels.js` and `apps/common/mobile/lib/view/PluginTabItems.jsx` (new files), `apps/common/mobile/lib/controller/Plugins.jsx`, the document, spreadsheet and presentation editors' `mobile/src/view/settings/SettingsPage.jsx` | The phone editors start the add-ins the configuration names to autostart, list an add-in's toolbar tab in their menu (its buttons in an action sheet), list a button an add-in puts on one of the editor's own tabs as an entry by its own name (pressed at once, its label updated), and show its windows and panels as a popup over the document | The phone editors have no tabbed toolbar and ignored add-in windows, so an add-in such as Citations could not be reached from a phone; Spelling and grammar, Thesaurus and Speech input sit on the desktop's Review and Home tabs, and the spreadsheet and presentation phone editors listed no add-in at all |
+| web-apps: the document editor's `mobile/src/controller/Main.jsx` | The phone document editor takes review from edit when the host names none, as the desktop editor does | A WOPI host that sends no UserCanReview left phones with no Track Changes, Accept All or Reject All |
 | web-apps: the four editors' `mobile/src/view/settings/SettingsPage.jsx` | The phone menu shows Help only when the theme names a help site (`help_url`) | Help opened `/mobile-applications/...` on the engine's own address, a page that does not exist, with Hearth's theme (no help site) |
 | server: `DocService/sources/hearthPrepare.js` (new file), `server.js` (the route), `wopiClient.js` and `DocsCoServer.js` (exports) | `POST /hearth/prepare` converts a document for the editor ahead of its open, with upstream's own open steps (CheckFileInfo, the edit session's key, the cache check, the task row and an unlock marker, the open task at low priority) | The first open of each version of a file waited for the converter: 0.2 to 0.9 s on a busy server, more for big workbooks |
 | server: `DocService/sources/wopiClient.js` | The "opened in view mode" warning is raised only when the edit action was asked for and refused (the file's rights, or a lock), not when the host opens a file through the view action | Every reader of a read-only share or link was shown a warning about something the host had chosen |
