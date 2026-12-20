@@ -46,7 +46,8 @@ with Hearth's line of work on its `hearth` branch.
 
 - Keep the fork small. Prefer, in this order: a setting, a plugin, a new file
   beside upstream's, and only then an edit to an upstream file. Every edit to
-  an upstream file is listed in README.md with its reason, so it can be
+  an upstream file is listed in hearth/README.md ("What the fork changes")
+  with its reason, so it can be
   carried across upstream merges or dropped when upstream catches up.
 - Licence: the code is AGPL-3.0. Keep every upstream copyright, licence and
   attribution notice as it is. New Hearth files carry an SPDX header
@@ -54,17 +55,23 @@ with Hearth's line of work on its `hearth` branch.
   `SPDX-License-Identifier: AGPL-3.0-only`).
 - Compiling happens on GitHub Actions (the hearth-*.yml workflows), never on
   a shared server.
+- The SDK's Hearth build runs the shared API suite before the image
+  target. For a change to saving, also check the open and closed file
+  through WOPI. A visible edit alone cannot establish what the host saved.
 - Model calls from any plugin go through the Document Server's own proxy to
   the model gateway the deployment names, never straight to a provider. Keys
   are never printed or committed.
 - One explicit setting per thing; no hidden fallbacks or guessed defaults.
 - A change is done only after a real end-to-end run; mark anything untested
   plainly.
-- README.md is kept up to date in the same commit as every change: what the
-  fork is, how it is built, how to run it, the add-ins and the current state.
+- README.md is one page (what the fork is, what it adds, running, links;
+  since 2026-12-13). hearth/README.md is kept up to date in the same commit
+  as every change: how the image is built, the add-ins, the current state
+  and every change to an upstream file; docs/wopi-host.md what a host can
+  do beyond upstream.
 - Every merge updates three documents in the same commit as the change:
-  README.md (above; every change to an upstream file in "What the fork
-  changes"), these rules (any new rule or workflow a later worker must
+  README.md and hearth/README.md (above; every change to an upstream file
+  in "What the fork changes"), these rules (any new rule or workflow a later worker must
   know) and the plan with its order of work (what is done marked done,
   new decisions added; state and decisions only, never what the plan asks
   for). A merge that leaves any of the three stale is not finished.
