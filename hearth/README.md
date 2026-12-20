@@ -81,7 +81,10 @@ Built:
   (the place browsed or every library), which fields (Title, Creator,
   Year or All Fields) and whether to search PubMed. Each source shows
   results as it answers. **Save to** keeps the chosen library and
-  collection when saving a paper. A work's title opens its authors,
+  collection when saving a paper. Inserting a paper while it is being
+  saved uses the same reply and the chosen library's link. Editing
+  keeps existing chapter and section labels and alternate links.
+  A work's title opens its authors,
   journal, DOI and PMID links and abstract. **Insert** cites one work.
   Use **Add** on each of several works to cite them together. If the
   citation was saved and formatting failed, **Refresh** finishes it.
