@@ -79,10 +79,13 @@ Built:
   Unfiled and the works the document already cites, 50 records at a
   time. The search box names what it searches and has a menu for where
   (the place browsed or every library), which fields (Title, Creator,
-  Year or All Fields) and whether PubMed is searched too; PubMed papers
-  can be saved into the place browsed. A work's title opens a card with
-  its authors, journal, DOI and PMID links and abstract. Several works
-  can go into one citation. The bibliography is one field in the
+  Year or All Fields) and whether to search PubMed. Each source shows
+  results as it answers. **Save to** keeps the chosen library and
+  collection when saving a paper. A work's title opens its authors,
+  journal, DOI and PMID links and abstract. **Insert** cites one work.
+  Use **Add** on each of several works to cite them together. If the
+  citation was saved and formatting failed, **Refresh** finishes it.
+  The bibliography is one field in the
   document's citation style, a paragraph per work (Edit citation,
   Bibliography, Refresh, Style, Citation list). Every citation is stored
   in Zotero's own Word field format (`ADDIN ZOTERO_ITEM CSL_CITATION`,

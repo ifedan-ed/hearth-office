@@ -16,9 +16,9 @@ component as a submodule and builds the Document Server image.
 ## What it adds to upstream
 
 - Hearth's add-ins: AI Tools (answers through the host's model proxy,
-  shown before they go into the document), Citations (cites from the
-  host's reference libraries and PubMed, kept in Zotero's Word field
-  format), Thesaurus (offline), Spelling and grammar (the host's
+  shown before they go into the document), Citations (browse libraries,
+  search PubMed, group works and save in Zotero's Word field format),
+  Thesaurus (offline), Spelling and grammar (the host's
   LanguageTool) and Speech input.
 - Add-ins in the phone editors, from the editor's menu, and tracked
   changes in the phone document editor.

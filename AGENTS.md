@@ -91,6 +91,11 @@ with Hearth's line of work on its `hearth` branch.
   private/export/public-allow.txt, never a looser pattern; a hit in a file
   written for Hearth is fixed in the file. private/export/test-export-public.sh
   tests the check; run it after changing the script or the lists.
+- For a change to the Word Citations panel, run the plugin's
+  `node --test .tests/*.test.mjs` and the host's
+  `web/e2e/references-office.spec.ts` against the pinned image.
+  Check a narrow dock and a phone sheet, including a delayed editor
+  reply, a grouped citation and reopening the saved fields.
 - The image ships only the plugins hearth/plugins.txt names. Hearth's
   add-ins load their shared pieces (the message line to Hearth's page,
   the theme helper, the panels' base styles) from content/hearth-shared,
