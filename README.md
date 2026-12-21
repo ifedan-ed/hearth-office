@@ -20,6 +20,8 @@ component as a submodule and builds the Document Server image.
   search PubMed, group works and save in Zotero's Word field format),
   Thesaurus (offline), Spelling and grammar (the host's
   LanguageTool) and Speech input.
+- When Office cannot identify the contents of a nonempty DOCX or XLSX,
+  it refuses to import the file as plain text or comma-separated values.
 - Add-ins in the phone editors, from the editor's menu, and tracked
   changes in the phone document editor.
 - Hearth Office's own name and logo in the editors; no ONLYOFFICE logo in

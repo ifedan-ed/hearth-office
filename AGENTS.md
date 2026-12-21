@@ -58,6 +58,9 @@ with Hearth's line of work on its `hearth` branch.
 - The SDK's Hearth build runs the shared API suite before the image
   target. For a change to saving, also check the open and closed file
   through WOPI. A visible edit alone cannot establish what the host saved.
+- For a format detection change, exercise the editor and a conversion
+  to PDF. Include valid, empty and truncated packages and compare the
+  downloaded original with the uploaded bytes after a refusal.
 - Model calls from any plugin go through the Document Server's own proxy to
   the model gateway the deployment names, never straight to a provider. Keys
   are never printed or committed.

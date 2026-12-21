@@ -173,6 +173,7 @@ fixes are kept in this fork.
 | hearth-office: `.github/workflows/hearth-image.yml` (new file) | The image workflow | Builds on hosted runners |
 | hearth-office: `.gitmodules`, `.dockerignore` | The plugins repository is a submodule at `plugins`, left out of the main build context | The image layer needs it pinned like every other component |
 | core: `.github/workflows/hearth-core.yml` (new file) | Builds and publishes core | Builds on hosted runners |
+| core: `Common/OfficeFileFormatChecker2.cpp` | Remove the text and CSV guesses for unrecognised, nonempty DOCX and XLSX files | A truncated package can otherwise appear to open or produce a PDF of compressed bytes. Empty starter documents and recognised formats keep their own paths. |
 | sdkjs, web-apps, server: `.github/workflows/hearth-build.yml` (new file) | Build check | The same |
 | web-apps: `apps/api/wopi/editor-wopi.ejs` | The host can wait for local edits and citation fields before closing the frame. See [For a WOPI host](../docs/wopi-host.md). | The last edit could be lost if the host removed the frame before the automatic save. |
 | web-apps: `apps/api/wopi/editor-wopi.ejs` | The host's `customization.uiTheme` is kept; `thm=1`/`thm=2` are applied after the merge and only when present | A host could not make its own theme the default: the page overwrote it with undefined. A plain bug in upstream's page |
@@ -220,5 +221,5 @@ fixes are kept in this fork.
 | web-apps: `apps/api/documents/api.js` | The editor's frame is created with `clipboard-read` in its `allow` list, beside `clipboard-write` | Chromium refused the editor's own Paste in that frame, even with the permission granted ("blocked because of a permissions policy") |
 
 No plugin page of upstream's is edited: the SDK address is rewritten on the
-copies that go into the image. core carries no source change; sdkjs and
-server carry the ones above.
+copies that go into the image. The changes to core, sdkjs and server
+are listed above.
