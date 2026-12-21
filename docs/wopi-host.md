@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 # For a WOPI host
 
-Five things differ from upstream:
+The host can use the following features.
 
 - Theme. A host can make a colour theme of its own the default: put the
   theme's JSON file in the themes folder
@@ -19,6 +19,17 @@ Five things differ from upstream:
   when the editor's shell is up, and with `Status: "Document_Loaded"` and
   `DocumentLoadedTime` when the document is drawn. Upstream posted
   `Document_Loaded` at the first moment.
+- Closing after an edit. Set `PostMessageOrigin` to the host's origin.
+  When the `Document_Loaded` message includes `HearthPrepareClose: true`,
+  keep the editor in place while sending `Hearth_PrepareClose` to its
+  window. Put a fresh numeric `Request` in `Values`. The reply is
+  `Hearth_CloseReady` with that request number and a boolean `Ready`.
+  Check the origin, source and request number. Remove the frame only
+  when `Ready` is true. On false or a timeout, keep editing and offer a
+  retry. Allow at least 13 seconds. The editor normally replies in one
+  message round trip when there are no changes. A true reply confirms
+  the local edits have reached the editor service. The host can still
+  be waiting for `PutFile` until the last co-editor closes the file.
 - Preparing the editor. A host can frame
   `/web-apps/apps/api/documents/hearth-prime.html?kinds=word,cell,slide&ui=main&lang=en&host=<its origin>`
   hidden (`ui=mobile` for the phone editor), before anyone opens a

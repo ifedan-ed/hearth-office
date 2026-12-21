@@ -174,6 +174,7 @@ fixes are kept in this fork.
 | hearth-office: `.gitmodules`, `.dockerignore` | The plugins repository is a submodule at `plugins`, left out of the main build context | The image layer needs it pinned like every other component |
 | core: `.github/workflows/hearth-core.yml` (new file) | Builds and publishes core | Builds on hosted runners |
 | sdkjs, web-apps, server: `.github/workflows/hearth-build.yml` (new file) | Build check | The same |
+| web-apps: `apps/api/wopi/editor-wopi.ejs` | The host can wait for local edits and citation fields before closing the frame. See [For a WOPI host](../docs/wopi-host.md). | The last edit could be lost if the host removed the frame before the automatic save. |
 | web-apps: `apps/api/wopi/editor-wopi.ejs` | The host's `customization.uiTheme` is kept; `thm=1`/`thm=2` are applied after the merge and only when present | A host could not make its own theme the default: the page overwrote it with undefined. A plain bug in upstream's page |
 | web-apps: `apps/common/main/lib/controller/Themes.js` | A theme from `themes.json` that the editor starts with is applied in full | It was given its name but not its colours, which were written only when it was picked from the menu |
 | web-apps: the same file | `App_LoadingStatus` says `Frame_Ready` at onAppReady and `Document_Loaded` at onDocumentReady | `Document_Loaded` was sent when the shell was up, seconds before the document was drawn |
