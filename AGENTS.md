@@ -46,7 +46,8 @@ with Hearth's line of work on its `hearth` branch.
 
 - Keep the fork small. Prefer, in this order: a setting, a plugin, a new file
   beside upstream's, and only then an edit to an upstream file. Every edit to
-  an upstream file is listed in README.md with its reason, so it can be
+  an upstream file is listed in hearth/README.md ("What the fork changes")
+  with its reason, so it can be
   carried across upstream merges or dropped when upstream catches up.
 - Licence: the code is AGPL-3.0. Keep every upstream copyright, licence and
   attribution notice as it is. New Hearth files carry an SPDX header
@@ -54,17 +55,26 @@ with Hearth's line of work on its `hearth` branch.
   `SPDX-License-Identifier: AGPL-3.0-only`).
 - Compiling happens on GitHub Actions (the hearth-*.yml workflows), never on
   a shared server.
+- The SDK's Hearth build runs the shared API suite before the image
+  target. For a change to saving, also check the open and closed file
+  through WOPI. A visible edit alone cannot establish what the host saved.
+- For a format detection change, exercise the editor and a conversion
+  to PDF. Include valid, empty and truncated packages and compare the
+  downloaded original with the uploaded bytes after a refusal.
 - Model calls from any plugin go through the Document Server's own proxy to
   the model gateway the deployment names, never straight to a provider. Keys
   are never printed or committed.
 - One explicit setting per thing; no hidden fallbacks or guessed defaults.
 - A change is done only after a real end-to-end run; mark anything untested
   plainly.
-- README.md is kept up to date in the same commit as every change: what the
-  fork is, how it is built, how to run it, the add-ins and the current state.
+- README.md is one page (what the fork is, what it adds, running, links;
+  since 2026-12-13). hearth/README.md is kept up to date in the same commit
+  as every change: how the image is built, the add-ins, the current state
+  and every change to an upstream file; docs/wopi-host.md what a host can
+  do beyond upstream.
 - Every merge updates three documents in the same commit as the change:
-  README.md (above; every change to an upstream file in "What the fork
-  changes"), these rules (any new rule or workflow a later worker must
+  README.md and hearth/README.md (above; every change to an upstream file
+  in "What the fork changes"), these rules (any new rule or workflow a later worker must
   know) and the plan with its order of work (what is done marked done,
   new decisions added; state and decisions only, never what the plan asks
   for). A merge that leaves any of the three stale is not finished.
@@ -84,6 +94,11 @@ with Hearth's line of work on its `hearth` branch.
   private/export/public-allow.txt, never a looser pattern; a hit in a file
   written for Hearth is fixed in the file. private/export/test-export-public.sh
   tests the check; run it after changing the script or the lists.
+- For a change to the Word Citations panel, run the plugin's
+  `node --test .tests/*.test.mjs` and the host's
+  `web/e2e/references-office.spec.ts` against the pinned image.
+  Check a narrow dock and a phone sheet, including a delayed editor
+  reply, a grouped citation and reopening the saved fields.
 - The image ships only the plugins hearth/plugins.txt names. Hearth's
   add-ins load their shared pieces (the message line to Hearth's page,
   the theme helper, the panels' base styles) from content/hearth-shared,
