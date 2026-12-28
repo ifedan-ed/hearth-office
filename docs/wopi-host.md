@@ -41,6 +41,16 @@ The host can use the following features.
   CheckFileInfo the desktop editors have a "Hearth file" button on
   Insert. It posts `Hearth_RequestFileLink`; the host answers
   `Hearth_InsertFileLink` with `Values.url` and `Values.text`.
+- Files of the host's to read. With `HearthFilePostMessage` in
+  CheckFileInfo the desktop document editor has "From Hearth" in Mail
+  Merge, Compare, Combine and Insert, Text from file. Choosing it posts
+  `Hearth_RequestFile` with `Values.Kind` (`spreadsheet` or `document`)
+  and `Values.For` (`mailmerge`, `compare`, `combine` or `insert-text`).
+  The host answers `Hearth_SetFile` with `Values.url`, an address the
+  server fetches, `Values.fileType`, its extension, and `Values.token`, a
+  JWT with both claims signed with the server's secret.
+- A mail merge's result. Save in the mail merge panel sends the merged file
+  to `PutRelativeFile`, suggested as `<document> (merged).docx` or `.pdf`.
 - Preparing the editor. A host can frame
   `/web-apps/apps/api/documents/hearth-prime.html?kinds=word,cell,slide&ui=main&lang=en&host=<its origin>`
   hidden (`ui=mobile` for the phone editor), before anyone opens a
