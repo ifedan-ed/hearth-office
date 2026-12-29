@@ -30,6 +30,9 @@ The host can use the following features.
   message round trip when there are no changes. A true reply confirms
   the local edits have reached the editor service. The host can still
   be waiting for `PutFile` until the last co-editor closes the file.
+  A host that does this for the editor's own X too (`UI_Close`) sends
+  `editorConfig.customization.close.hostSaves: true` in `docs_api_config`;
+  the X then does not ask whether to drop the changes.
 - Pictures from the host. With `EnableInsertRemoteImage` in CheckFileInfo
   the picture menus have "From Hearth". Choosing it posts
   `UI_InsertGraphic`; the host answers `Action_InsertGraphic` with
