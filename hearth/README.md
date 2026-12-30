@@ -230,6 +230,7 @@ fixes are kept in this fork.
 | sdkjs: `cell/view/CellEditorView.js` | A character beyond the first 65,536 (an emoji) typed into a cell is kept | It was cut to 16 bits and became another character, or nothing |
 | sdkjs: `common/text_input2.js`, `common/apiBase.js`, `word/api.js`, `cell/api.js`, `slide/api.js` | Text whose font is still being fetched counts as a change | A document closed straight after an emoji or a Japanese word was "not modified", and the word was lost |
 | sdkjs: `common/text_input2.js` | What is typed while a font is fetched for the text before it is kept and put in after it, in order: letters, Enter, Backspace, arrows, shortcuts, an input method | The editor is blocked during the fetch and dropped the keys: the word after the first emoji in a file was lost |
+| sdkjs: `cell/view/mobileTouch.js` | Two quick taps on a cell open it for typing in Safari on an iPhone | Safari sends no double click to a page in a frame, where a host shows the editor, so the cell stayed closed |
 | sdkjs: `common/libfont/character.js`, `word/api.js`, `cell/api.js`, `slide/api.js` | The wait for a font is cleared before its callback runs | Text that needed a second font lost its callback and stayed out until the next key |
 | web-apps: the document, spreadsheet and presentation editors' `controller/Main.js` | With `customization.close.hostSaves` the X does not ask whether to drop the changes | The host has the editor send them before it closes; see [For a WOPI host](../docs/wopi-host.md) |
 
